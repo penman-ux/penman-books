@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "plugins": {
+    "@quartz-community/obsidian-plugin-excalidraw": {
+      "source": "@quartz-community/obsidian-plugin-excalidraw",
+      "version": "1.2.1",
+      "integrity": "sha512-zEqEFa5rj94SRFFuCSfcADTNIST4BArUNy6ITeiCifeuG5wRsnwN2pEeoU+mBtYfG/4iHnxyH5R6HB47RzepwQ==",
+      "resolved": "https://registry.npmjs.org/@quartz-community/obsidian-plugin-excalidraw/-/obsidian-plugin-excalidraw-1.2.1.tgz",
+      "installedAt": "2026-12-17T14:53:29.724Z"
+    }
+  }
+}
