@@ -1,0 +1,25 @@
+filters:
+  and:
+    - file.inFolder("책")
+    - file.ext == "md"
+    - note.penman == "읽은 책"
+properties:
+  note.author:
+    displayName: 저자
+  note.publisher:
+    displayName: 출판사
+  note.published:
+    displayName: 출간
+views:
+  - type: cards
+    name: 서가
+    order:
+      - file.name
+      - note.author
+    sort:
+      - property: note.published
+        direction: DESC
+    image: note.cover
+    imageFit: contain
+    cardSize: 150
+    imageAspectRatio: 1.45

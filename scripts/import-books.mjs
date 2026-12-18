@@ -103,7 +103,13 @@ function yamlList(items) {
   return items.length ? `\n${items.map((i) => `  - "${i.replace(/"/g, '\\"')}"`).join("\n")}` : " []"
 }
 
+// 이 서재의 주인. 저자에 이 이름이 있으면 '쓴 책', 아니면 '읽은 책'이다.
+const OWNER = { nick: "penman", name: "우병현" }
+
 function render(book, hasCover) {
+  const wrote = book.authors.includes(OWNER.name)
+  const relation = wrote ? "쓴 책" : "읽은 책"
+  const authorCell = book.authors.map((a) => (a === OWNER.name ? `[[${OWNER.nick}\\|${a}]]` : a)).join(", ")
   const point = book.pointLines.length
     ? [
         `> [!note] 독서 포인트 상태: ${book.pointStatus || "알 수 없음"}`,
@@ -117,6 +123,7 @@ function render(book, hasCover) {
   return `---
 title: "${book.title}"
 publish: false
+penman: "${relation}"
 author:${yamlList(book.authors)}
 translator:${yamlList(book.translators)}
 publisher: "${book.publisher}"
@@ -128,9 +135,11 @@ rating: ""
 tags:${yamlList(book.tags)}
 ---
 
-${hasCover ? `![[책/표지/${book.title}.jpg|200]]\n\n` : ""}${book.subtitle ? `> ${book.subtitle}\n\n` : ""}| 저자 | 역자 | 출판사 | 출간 |
+${hasCover ? `![[책/표지/${book.title}.jpg|200]]\n\n` : ""}${book.subtitle ? `> ${book.subtitle}\n\n` : ""}**[[${OWNER.nick}]]이 ${wrote ? "쓴" : "읽은"} 책**
+
+| 저자 | 역자 | 출판사 | 출간 |
 |---|---|---|---|
-| ${book.authors.join(", ") || "-"} | ${book.translators.join(", ") || "-"} | ${book.publisher || "-"} | ${book.published || "-"} |
+| ${authorCell || "-"} | ${book.translators.join(", ") || "-"} | ${book.publisher || "-"} | ${book.published || "-"} |
 
 ## 독서 포인트
 
