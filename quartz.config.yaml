@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
 configuration:
-  pageTitle: penman의 서재
+  pageTitle: penman 서재
   pageTitleSuffix: ""
   enableSPA: true
   enablePopovers: true

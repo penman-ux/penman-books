@@ -65,7 +65,7 @@ publish: ${isPublic}
 ${MARKER}
 ---
 
-[[penman]]의 서재에 있는 ${name}의 책입니다.
+[[penman]] 서재에 있는 ${name}의 책입니다.
 
 ${section("쓴 책", shownWrote)}${section("옮긴 책", shownTranslated)}`.replace(/\n+$/, "\n")
 }
