@@ -38,6 +38,7 @@ function prepareWorktree() {
 }
 
 function main() {
+  run("node scripts/sync-people.mjs") // 공개 상태가 바뀐 책에 맞춰 사람 페이지를 고친다. 바뀌면 main에도 커밋한다
   run("npx quartz build")
   prepareWorktree()
   fs.cpSync("public", WORKTREE, { recursive: true })

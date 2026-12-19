@@ -4,6 +4,7 @@
 // 이미 있는 노트는 덮어쓰지 않는다(직접 쓴 리뷰를 보호). 새 노트는 publish: false로 만든다.
 //
 // 사용: node scripts/import-books.mjs <LLM_wiki 경로> [책 제목 ...]
+//       --refresh-people 를 붙이면 이미 있는 노트의 저자·역자도 팀 위키 기준으로 고친다.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -52,7 +53,15 @@ function parseBook(file, knownBooks) {
   if (!fmMatch) throw new Error(`frontmatter가 없다: ${file}`)
   const [, fm, body] = fmMatch
   const title = path.basename(file, ".md")
-  const names = (key) => linkTargets(frontmatterValue(fm, key)).map((l) => l.label)
+  // frontmatter에 없으면 '기본 정보' 표의 같은 줄(예: | 역자 | [[노정태]] |)에서 읽는다.
+  const tableNames = (label) => {
+    const row = body.split(/\r?\n/).find((l) => l.startsWith(`| ${label} |`))
+    return row ? linkTargets(row).map((l) => l.label) : []
+  }
+  const names = (key, label) => {
+    const fromFrontmatter = linkTargets(frontmatterValue(fm, key)).map((l) => l.label)
+    return fromFrontmatter.length ? fromFrontmatter : tableNames(label)
+  }
 
   const subtitle = (body.match(/^# .*\r?\n\r?\n> (.+)$/m) ?? [])[1] ?? ""
 
@@ -86,8 +95,8 @@ function parseBook(file, knownBooks) {
   return {
     title,
     subtitle,
-    authors: names("author"),
-    translators: names("translator"),
+    authors: names("author", "저자"),
+    translators: names("translator", "역자"),
     publisher: frontmatterValue(fm, "publisher"),
     published: frontmatterValue(fm, "published"),
     isbn: frontmatterValue(fm, "isbn"),
@@ -106,10 +115,16 @@ function yamlList(items) {
 // 이 서재의 주인. 저자에 이 이름이 있으면 '쓴 책', 아니면 '읽은 책'이다.
 const OWNER = { nick: "penman", name: "우병현" }
 
+// 저자·역자 이름을 사람 페이지(content/사람/<이름>.md, scripts/sync-people.mjs가 만든다)에 링크한다.
+// 표 안이라 링크의 |는 \|로 쓴다. 서재 주인은 penman 페이지로 잇는다.
+const personLink = (name) => (name === OWNER.name ? `[[${OWNER.nick}\\|${name}]]` : `[[사람/${name}\\|${name}]]`)
+const peopleCell = (names) => names.map(personLink).join(", ")
+
 function render(book, hasCover) {
   const wrote = book.authors.includes(OWNER.name)
   const relation = wrote ? "쓴 책" : "읽은 책"
-  const authorCell = book.authors.map((a) => (a === OWNER.name ? `[[${OWNER.nick}\\|${a}]]` : a)).join(", ")
+  const authorCell = peopleCell(book.authors)
+  const translatorCell = peopleCell(book.translators)
   const point = book.pointLines.length
     ? [
         `> [!note] 독서 포인트 상태: ${book.pointStatus || "알 수 없음"}`,
@@ -139,7 +154,7 @@ ${hasCover ? `![[책/표지/${book.title}.jpg|200]]\n\n` : ""}${book.subtitle ? 
 
 | 저자 | 역자 | 출판사 | 출간 |
 |---|---|---|---|
-| ${authorCell || "-"} | ${book.translators.join(", ") || "-"} | ${book.publisher || "-"} | ${book.published || "-"} |
+| ${authorCell || "-"} | ${translatorCell || "-"} | ${book.publisher || "-"} | ${book.published || "-"} |
 
 ## 독서 포인트
 
@@ -155,8 +170,30 @@ ${book.relatedBooks.length ? book.relatedBooks.map((b) => `- [[${b}]]`).join("\n
 `
 }
 
+// 이미 있는 노트에서 저자·역자만 팀 위키 기준으로 고친다: frontmatter의 두 목록과 기본 정보 표의 두 칸.
+// 리뷰 등 나머지는 건드리지 않는다. 바뀌었으면 true.
+function refreshPeople(file, book) {
+  const before = fs.readFileSync(file, "utf8")
+  const list = (key, items) => (text) =>
+    text.replace(new RegExp(`^${key}:[^\\n]*(?:\\r?\\n  - [^\\n]*)*`, "m"), () => `${key}:${yamlList(items)}`)
+  const lines = list("translator", book.translators)(list("author", book.authors)(before)).split("\n")
+  const header = lines.findIndex((l) => l.startsWith("| 저자 | 역자 |"))
+  if (header >= 0 && lines[header + 2]?.startsWith("| ")) {
+    const cells = lines[header + 2].split(/(?<!\\)\|/)
+    // cells: ["", 저자, 역자, 출판사, 출간, ...]
+    cells[1] = ` ${peopleCell(book.authors) || "-"} `
+    cells[2] = ` ${peopleCell(book.translators) || "-"} `
+    lines[header + 2] = cells.join("|")
+  }
+  const after = lines.join("\n")
+  if (after !== before) fs.writeFileSync(file, after, "utf8")
+  return after !== before
+}
+
 function main() {
-  const [wikiRoot, ...only] = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const refresh = args.includes("--refresh-people")
+  const [wikiRoot, ...only] = args.filter((a) => a !== "--refresh-people")
   if (!wikiRoot) {
     console.error("사용: node scripts/import-books.mjs <LLM_wiki 경로> [책 제목 ...]")
     process.exit(1)
@@ -180,7 +217,8 @@ function main() {
     }
     const out = path.join(BOOK_DIR, `${title}.md`)
     if (fs.existsSync(out)) {
-      skipped.push(`${title} (이미 있음)`)
+      const changed = refresh && refreshPeople(out, parseBook(path.join(booksDir, `${title}.md`), knownBooks))
+      skipped.push(`${title} (이미 있음${changed ? ", 저자·역자 갱신" : ""})`)
       continue
     }
     const book = parseBook(path.join(booksDir, `${title}.md`), knownBooks)
