@@ -1,7 +1,9 @@
 ---
-title: 서재
+title: "Penman's Odyssey"
 publish: true
 ---
+
+**닿지 않는 그리움을 향한 여정**
 
 [[penman]](우병현)이 쓰고 읽은 책을 모아 책과 책을 잇는 곳입니다.
 
