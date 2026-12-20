@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
     <channel>
-      <title>penman 서재</title>
+      <title>Penman&#039;s Odyssey</title>
       <link>https://penman-ux.github.io/penman-books</link>
-      <description>최근 10 건 on penman 서재</description>
+      <description>최근 10 건 on Penman&#039;s Odyssey</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       <item>
+    <title>Penman&#039;s Odyssey</title>
+    <link>https://penman-ux.github.io/penman-books/</link>
+    <guid>https://penman-ux.github.io/penman-books/</guid>
+    <description><![CDATA[ 닿지 않는 그리움을 향한 여정 penman(우병현)이 쓰고 읽은 책을 모아 책과 책을 잇는 곳입니다. 책마다 독서 포인트(지금 왜 이 책인가), 나의 리뷰, 함께 읽을 책을 적습니다. 책 페이지의 태그는 책 속 키워드입니다. ]]></description>
+    <pubDate>Sun, 20 Dec 2026 03:10:18 GMT</pubDate>
+  </item><item>
     <title>강주헌</title>
     <link>https://penman-ux.github.io/penman-books/%EC%82%AC%EB%9E%8C/%EA%B0%95%EC%A3%BC%ED%97%8C</link>
     <guid>https://penman-ux.github.io/penman-books/%EC%82%AC%EB%9E%8C/%EA%B0%95%EC%A3%BC%ED%97%8C</guid>
@@ -58,12 +64,6 @@
     <link>https://penman-ux.github.io/penman-books/%EC%82%AC%EB%9E%8C/%EB%A7%88%EB%A6%AC%EC%95%84-%EC%BD%94%EB%8B%88%EC%BD%94%EB%B0%94</link>
     <guid>https://penman-ux.github.io/penman-books/%EC%82%AC%EB%9E%8C/%EB%A7%88%EB%A6%AC%EC%95%84-%EC%BD%94%EB%8B%88%EC%BD%94%EB%B0%94</guid>
     <description><![CDATA[ penman 서재에 있는 마리아 코니코바의 책입니다. 쓴 책 생각의 재구성 . ]]></description>
-    <pubDate>Sat, 19 Dec 2026 23:21:21 GMT</pubDate>
-  </item><item>
-    <title>박인균</title>
-    <link>https://penman-ux.github.io/penman-books/%EC%82%AC%EB%9E%8C/%EB%B0%95%EC%9D%B8%EA%B7%A0</link>
-    <guid>https://penman-ux.github.io/penman-books/%EC%82%AC%EB%9E%8C/%EB%B0%95%EC%9D%B8%EA%B7%A0</guid>
-    <description><![CDATA[ penman 서재에 있는 박인균의 책입니다. 옮긴 책 생각의 재구성 . ]]></description>
     <pubDate>Sat, 19 Dec 2026 23:21:21 GMT</pubDate>
   </item>
     </channel>
