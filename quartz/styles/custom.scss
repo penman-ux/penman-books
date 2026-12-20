@@ -1,3 +1,14 @@
 @use "./variables.scss" as *;
 
 // put your custom CSS here!
+
+// 사이트 이름 옆 부제
+.page-title::after {
+  content: "닿지 않는 그리움을 향한 여정";
+  margin-left: 0.6em;
+  font-size: 0.55em;
+  font-weight: 400;
+  color: var(--darkgray);
+  display: inline-block;
+  white-space: nowrap;
+}
