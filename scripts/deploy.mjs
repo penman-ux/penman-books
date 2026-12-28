@@ -40,6 +40,7 @@ function prepareWorktree() {
 function main() {
   run("node scripts/sync-people.mjs") // 공개 상태가 바뀐 책에 맞춰 사람 페이지를 고친다. 바뀌면 main에도 커밋한다
   run("npx quartz build")
+  fs.cpSync("standalone", "public", { recursive: true }) // Quartz를 거치지 않는 단독 화면(지식그래프 등). Quartz는 .html 확장자를 떼므로 따로 복사한다
   prepareWorktree()
   fs.cpSync("public", WORKTREE, { recursive: true })
   fs.writeFileSync(path.join(WORKTREE, ".nojekyll"), "")
