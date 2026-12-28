@@ -112,8 +112,9 @@ function yamlList(items) {
   return items.length ? `\n${items.map((i) => `  - "${i.replace(/"/g, '\\"')}"`).join("\n")}` : " []"
 }
 
-// 이 서재의 주인. 저자에 이 이름이 있으면 '쓴 책', 아니면 '읽은 책'이다.
-const OWNER = { nick: "penman", name: "우병현" }
+// 이 서재의 주인. 저자에 이 이름이 있으면 '쓴 책', 역자에 있으면 '옮긴 책', 아니면 '읽은 책'이다.
+// 단체 이름으로 낸 공저는 저자 칸에 이름이 없으므로 coauthored에 책 제목을 적는다.
+const OWNER = { nick: "penman", name: "우병현", coauthored: ["산업화는 늦었지만 정보화는 앞서가자"] }
 
 // 저자·역자 이름을 사람 페이지(content/사람/<이름>.md, scripts/sync-people.mjs가 만든다)에 링크한다.
 // 표 안이라 링크의 |는 \|로 쓴다. 서재 주인은 penman 페이지로 잇는다.
@@ -121,9 +122,10 @@ const personLink = (name) => (name === OWNER.name ? `[[${OWNER.nick}\\|${name}]]
 const peopleCell = (names) => names.map(personLink).join(", ")
 
 function render(book, hasCover) {
-  const wrote = book.authors.includes(OWNER.name)
-  const relation = wrote ? "쓴 책" : "읽은 책"
-  const authorCell = peopleCell(book.authors)
+  const coauthored = OWNER.coauthored.includes(book.title)
+  const wrote = coauthored || book.authors.includes(OWNER.name)
+  const relation = wrote ? "쓴 책" : book.translators.includes(OWNER.name) ? "옮긴 책" : "읽은 책"
+  const authorCell = peopleCell(book.authors) + (coauthored ? ` (${personLink(OWNER.name)} 공저)` : "")
   const translatorCell = peopleCell(book.translators)
   const point = book.pointLines.length
     ? [
@@ -150,7 +152,7 @@ rating: ""
 tags:${yamlList(book.tags)}
 ---
 
-${hasCover ? `![[책/표지/${book.title}.jpg|200]]\n\n` : ""}${book.subtitle ? `> ${book.subtitle}\n\n` : ""}**[[${OWNER.nick}]]이 ${wrote ? "쓴" : "읽은"} 책**
+${hasCover ? `![[책/표지/${book.title}.jpg|200]]\n\n` : ""}${book.subtitle ? `> ${book.subtitle}\n\n` : ""}**[[${OWNER.nick}]]이 ${coauthored ? "함께 쓴 책" : relation}**
 
 | 저자 | 역자 | 출판사 | 출간 |
 |---|---|---|---|
